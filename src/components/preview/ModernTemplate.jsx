@@ -1,115 +1,165 @@
+import ContactForm from '../../components/ContactForm'
+
 export default function ModernTemplate({ data }) {
-  const { name, title, email, phone, location, github, linkedin, website, about, profileImage, skills, projects, education } = data
+  const { name, title, email, phone, location, github, linkedin, website, about,
+    profileImage, skills, projects, education, githubRepos, themeColor, fontFamily,
+    sectionOrder, resumeFile, codingProfiles } = data
+
+  const color = themeColor || '#7c3aed'
+  const font = fontFamily || 'Inter'
+  const allProjects = [...(projects || []), ...(githubRepos || [])]
+  const order = sectionOrder || ['about', 'skills', 'projects', 'education', 'contact']
 
   const SKILL_CATEGORIES = ['Frontend', 'Backend', 'Database', 'DevOps', 'Mobile', 'Other']
-
   const grouped = SKILL_CATEGORIES.reduce((acc, cat) => {
-    const items = data.skills.filter(s => s.category === cat)
+    const items = (skills || []).filter(s => s.category === cat)
     if (items.length) acc[cat] = items
     return acc
   }, {})
 
+  const sectionMap = {
+    about: about && (
+      <div key="about" className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+        <h2 className="text-sm font-bold mb-3 flex items-center gap-2" style={{ color }}>
+          <span className="w-6 h-6 rounded-lg flex items-center justify-center text-xs" style={{ backgroundColor: `${color}15` }}>👤</span>
+          About Me
+        </h2>
+        <p className="text-gray-600 text-sm leading-relaxed">{about}</p>
+      </div>
+    ),
+    skills: (skills || []).length > 0 && (
+      <div key="skills" className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+        <h2 className="text-sm font-bold mb-3 flex items-center gap-2" style={{ color }}>
+          <span className="w-6 h-6 rounded-lg flex items-center justify-center text-xs" style={{ backgroundColor: `${color}15` }}>⚡</span>
+          Skills
+        </h2>
+        <div className="space-y-3">
+          {Object.entries(grouped).map(([cat, catSkills]) => (
+            <div key={cat}>
+              <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1.5">{cat}</p>
+              <div className="flex flex-wrap gap-1.5">
+                {catSkills.map(skill => (
+                  <span key={skill.id} className="px-2.5 py-1 rounded-lg text-xs font-medium"
+                    style={{ backgroundColor: `${color}12`, color }}>
+                    {skill.name}
+                  </span>
+                ))}
+              </div>
+            </div>
+          ))}
+          {Object.keys(grouped).length === 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {(skills || []).map(skill => (
+                <span key={skill.id} className="px-2.5 py-1 rounded-lg text-xs font-medium"
+                  style={{ backgroundColor: `${color}12`, color }}>
+                  {skill.name}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    ),
+    projects: allProjects.length > 0 && (
+      <div key="projects">
+        <h2 className="text-sm font-bold mb-3 flex items-center gap-2 px-1" style={{ color }}>
+          <span className="w-6 h-6 rounded-lg flex items-center justify-center text-xs" style={{ backgroundColor: `${color}15` }}>🚀</span>
+          Projects
+        </h2>
+        <div className="grid grid-cols-1 gap-3">
+          {allProjects.map((project, i) => (
+            <div key={project.id || i} className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 hover:shadow-md transition-shadow">
+              <div className="flex items-start justify-between gap-2 flex-wrap">
+                <h3 className="font-bold text-gray-900 text-sm">{project.title}</h3>
+                <div className="flex gap-2">
+                  {project.link && <a href={project.link} className="text-xs font-semibold" style={{ color }}>Live ↗</a>}
+                  {project.github && <a href={project.github} className="text-xs font-semibold" style={{ color }}>GitHub ↗</a>}
+                  {project.stars !== undefined && <span className="text-xs text-amber-500">⭐ {project.stars}</span>}
+                </div>
+              </div>
+              {project.description && <p className="text-xs text-gray-500 mt-1.5 leading-relaxed">{project.description}</p>}
+              <div className="flex flex-wrap gap-1 mt-2">
+                {project.language && <span className="px-2 py-0.5 bg-gray-100 text-gray-500 rounded-full text-xs">{project.language}</span>}
+                {project.tags?.map(tag => (
+                  <span key={tag} className="px-2 py-0.5 rounded-full text-xs" style={{ backgroundColor: `${color}12`, color }}>{tag}</span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    ),
+    education: education?.length > 0 && (
+      <div key="education" className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+        <h2 className="text-sm font-bold mb-3 flex items-center gap-2" style={{ color }}>
+          <span className="w-6 h-6 rounded-lg flex items-center justify-center text-xs" style={{ backgroundColor: `${color}15` }}>🎓</span>
+          Education
+        </h2>
+        <div className="space-y-3">
+          {education.map(edu => (
+            <div key={edu.id} className="flex justify-between items-start">
+              <div>
+                <p className="font-semibold text-gray-900 text-sm">{edu.degree}</p>
+                {edu.institution && <p className="text-xs text-gray-500">{edu.institution}</p>}
+                {edu.cgpa && <p className="text-xs text-emerald-600 font-medium mt-0.5">CGPA: {edu.cgpa}</p>}
+                {edu.description && <p className="text-xs text-gray-400 mt-0.5">{edu.description}</p>}
+              </div>
+              {edu.year && <span className="text-xs font-semibold px-2.5 py-1 rounded-full shrink-0 ml-2" style={{ backgroundColor: `${color}12`, color }}>{edu.year}</span>}
+            </div>
+          ))}
+        </div>
+      </div>
+    ),
+    contact: (
+      <div key="contact" className="rounded-2xl p-5 border" style={{ background: `linear-gradient(135deg, ${color}08, #4f46e508)`, borderColor: `${color}20` }}>
+        <h2 className="text-sm font-bold mb-3 flex items-center gap-2" style={{ color }}>
+          <span className="w-6 h-6 rounded-lg flex items-center justify-center text-xs" style={{ backgroundColor: `${color}15` }}>✉️</span>
+          Get In Touch
+        </h2>
+        <p className="text-xs text-gray-500 mb-3">Have a project in mind? Let's collaborate!</p>
+        <ContactForm contactEmail={data.contactEmail} themeColor={color} />
+      </div>
+    ),
+  }
+
   return (
-    <div className="bg-gradient-to-br from-purple-50 to-indigo-50 min-h-full font-sans" style={{ fontFamily: 'Inter, sans-serif' }}>
+    <div className="min-h-full" style={{ fontFamily: font, background: `linear-gradient(135deg, ${color}08, #4f46e508, #f0f9ff)` }}>
       {/* Hero */}
-      <div className="bg-gradient-to-r from-purple-600 to-indigo-600 px-8 pt-8 pb-10 text-white">
-        <div className="flex items-center gap-5">
+      <div className="px-6 pt-8 pb-10 text-white" style={{ background: `linear-gradient(135deg, ${color}, #4f46e5)` }}>
+        <div className="flex items-center gap-4">
           {profileImage ? (
-            <img src={profileImage} alt={name} className="w-20 h-20 rounded-2xl object-cover border-2 border-white/30 shrink-0" />
+            <img src={profileImage} alt={name} className="w-20 h-20 rounded-2xl object-cover border-2 border-white/30 shrink-0 shadow-lg" />
           ) : (
-            <div className="w-20 h-20 rounded-2xl bg-white/20 flex items-center justify-center shrink-0">
-              <span className="text-2xl font-bold">{(name || 'U')[0]}</span>
+            <div className="w-20 h-20 rounded-2xl bg-white/20 flex items-center justify-center text-2xl font-bold shrink-0">
+              {(name || 'U')[0]}
             </div>
           )}
           <div>
-            <h1 className="text-3xl font-bold">{name || 'Your Name'}</h1>
-            <p className="text-purple-200 font-medium text-lg mt-0.5">{title || 'Your Title'}</p>
-            <div className="flex flex-wrap gap-3 mt-2 text-sm text-purple-100">
+            <h1 className="text-2xl font-bold">{name || 'Your Name'}</h1>
+            <p className="text-white/80 font-medium mt-0.5">{title || 'Your Title'}</p>
+            <div className="flex flex-wrap gap-2 mt-2 text-xs text-white/70">
               {email && <span>✉ {email}</span>}
               {location && <span>📍 {location}</span>}
             </div>
           </div>
         </div>
-        <div className="flex flex-wrap gap-3 mt-4 text-sm">
-          {github && <a href={github} className="px-3 py-1 bg-white/20 rounded-full hover:bg-white/30 transition">GitHub</a>}
-          {linkedin && <a href={linkedin} className="px-3 py-1 bg-white/20 rounded-full hover:bg-white/30 transition">LinkedIn</a>}
-          {website && <a href={website} className="px-3 py-1 bg-white/20 rounded-full hover:bg-white/30 transition">Website</a>}
-          {phone && <span className="px-3 py-1 bg-white/20 rounded-full">{phone}</span>}
+        <div className="flex flex-wrap gap-2 mt-4">
+          {github && <a href={github} className="px-3 py-1 bg-white/20 hover:bg-white/30 rounded-full text-xs font-medium transition-colors">GitHub</a>}
+          {linkedin && <a href={linkedin} className="px-3 py-1 bg-white/20 hover:bg-white/30 rounded-full text-xs font-medium transition-colors">LinkedIn</a>}
+          {website && <a href={website} className="px-3 py-1 bg-white/20 hover:bg-white/30 rounded-full text-xs font-medium transition-colors">Website</a>}
+          {phone && <span className="px-3 py-1 bg-white/20 rounded-full text-xs">{phone}</span>}
         </div>
+        {resumeFile && (
+          <a href={resumeFile.data} download={resumeFile.name}
+            className="inline-flex items-center gap-1 mt-3 text-xs font-medium px-3 py-1.5 bg-white rounded-full"
+            style={{ color }}>
+            📄 Download Resume
+          </a>
+        )}
       </div>
 
-      <div className="px-8 py-6 space-y-6">
-        {about && (
-          <div className="bg-white rounded-2xl p-5 shadow-sm border border-purple-100">
-            <h2 className="text-base font-bold text-purple-700 mb-2">About Me</h2>
-            <p className="text-gray-600 text-sm leading-relaxed">{about}</p>
-          </div>
-        )}
-
-        {skills.length > 0 && (
-          <div className="bg-white rounded-2xl p-5 shadow-sm border border-purple-100">
-            <h2 className="text-base font-bold text-purple-700 mb-3">Skills</h2>
-            <div className="space-y-2">
-              {Object.entries(grouped).map(([cat, catSkills]) => (
-                <div key={cat}>
-                  <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">{cat}</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {catSkills.map(skill => (
-                      <span key={skill.id} className="px-2.5 py-1 bg-purple-50 text-purple-700 rounded-lg text-xs font-medium border border-purple-100">
-                        {skill.name}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {projects.length > 0 && (
-          <div>
-            <h2 className="text-base font-bold text-purple-700 mb-3">Projects</h2>
-            <div className="grid grid-cols-1 gap-3">
-              {projects.map(project => (
-                <div key={project.id} className="bg-white rounded-2xl p-4 shadow-sm border border-purple-100">
-                  <div className="flex items-start justify-between gap-2">
-                    <h3 className="font-bold text-gray-900 text-sm">{project.title}</h3>
-                    <div className="flex gap-2 shrink-0">
-                      {project.link && <a href={project.link} className="text-xs text-purple-600 hover:underline font-medium">Live</a>}
-                      {project.github && <a href={project.github} className="text-xs text-purple-600 hover:underline font-medium">GitHub</a>}
-                    </div>
-                  </div>
-                  {project.description && <p className="text-xs text-gray-500 mt-1.5 leading-relaxed">{project.description}</p>}
-                  {project.tags?.length > 0 && (
-                    <div className="flex flex-wrap gap-1 mt-2">
-                      {project.tags.map(tag => (
-                        <span key={tag} className="px-2 py-0.5 bg-indigo-50 text-indigo-600 rounded-full text-xs">{tag}</span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {education.length > 0 && (
-          <div className="bg-white rounded-2xl p-5 shadow-sm border border-purple-100">
-            <h2 className="text-base font-bold text-purple-700 mb-3">Education</h2>
-            <div className="space-y-3">
-              {education.map(edu => (
-                <div key={edu.id} className="flex justify-between items-start">
-                  <div>
-                    <p className="font-semibold text-gray-900 text-sm">{edu.degree}</p>
-                    {edu.institution && <p className="text-xs text-gray-500">{edu.institution}</p>}
-                    {edu.description && <p className="text-xs text-gray-400 mt-0.5">{edu.description}</p>}
-                  </div>
-                  {edu.year && <span className="text-xs font-medium text-purple-600 bg-purple-50 px-2 py-0.5 rounded-full shrink-0 ml-2">{edu.year}</span>}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+      <div className="px-6 py-6 space-y-4">
+        {order.map(key => sectionMap[key]).filter(Boolean)}
       </div>
     </div>
   )
